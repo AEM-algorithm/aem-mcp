@@ -91,7 +91,7 @@ If the user omits wallet or date scope, **prefer sensible defaults** (this month
 | What labels can I use | `list_rule_labels` (not `get_rule_label` without a known id) |
 | Plan / limits (drill-down) | `get_subscription_status` → `get_subscription_available_limits` (prefer `get_account_overview` first) |
 | Per-company subscription | `list_companies` with `details=true` — report `tierCompany` / `statusPaymentCompany` per company |
-| Default currency / preference / security settings | **Must** call `get_user_profile` — report `defaultCurrency`, `timezone`, `country`, `appNotification`, `taxDetails` (rate/FY), `costTrackingMethod`, `needs2fa` (boolean only). Do not dump `personalData`, passwords, nonce/signatures, 2FA codes, or full phone/address unless user asked for that field. Do **not** use overview for currency/prefs. |
+| Default currency / preference / security settings | **Must** call `get_user_profile` — report `defaultCurrency`, `timezone`, `country`, `appNotification`, `taxDetails` (rate/FY), `costTrackingMethod`, `needs2fa` (boolean only). Phone and address are not returned; the user can see them in Journaler. Do **not** use overview for currency/prefs. |
 | How many wallets (profile asks) | `get_account_overview` — use `wallets.totalCount` / `setup.walletCount` (or `get_wallet_summary` / `list_wallets`); do not invent a count from profile |
 | Latest notifications | `list_notifications` with `limit` (not count-only) |
 | Export download link | `list_notifications` (limit 20) |
