@@ -4,6 +4,7 @@ import type { AemBackendClient } from '../clients/aem-backend-client';
 import type { SessionContext } from '../auth/session-context';
 import { applyToolPolicy } from '../guardrails/apply-tool-policy';
 import { ORIGIN_TYPE_ALL, ORIGIN_TYPE_DESCRIPTION, ORIGIN_TYPE_VALUES } from '../guardrails/origin-type';
+import { pickResponseFields } from '../utils/backend-response';
 import { logError, logInfo } from '../utils/logger';
 
 const ORIGIN_TYPE_SCHEMA = {
@@ -38,6 +39,8 @@ type ReadToolConfig = {
   bodyKeys?: string[];
   /** Merged into query/body before user args (user args win on conflict). */
   fixedParams?: Record<string, unknown>;
+  /** When set, only these response fields reach the agent. */
+  responseFields?: readonly string[];
 };
 
 function omitPathParams(
@@ -89,7 +92,7 @@ function createReadTool(backend: AemBackendClient, config: ReadToolConfig): Tool
           durationMs: Date.now() - startedAt,
         });
 
-        return result;
+        return config.responseFields ? pickResponseFields(result, config.responseFields) : result;
       } catch (error) {
         logError('tool_call_failed', {
           tool: config.name,
@@ -103,6 +106,20 @@ function createReadTool(backend: AemBackendClient, config: ReadToolConfig): Tool
     },
   };
 }
+
+// GET /user returns the whole account record (phone, address, login nonce, ...).
+const USER_PROFILE_FIELDS = [
+  'name',
+  'lastName',
+  'email',
+  'defaultCurrency',
+  'timezone',
+  'country',
+  'appNotification',
+  'taxDetails',
+  'costTrackingMethod',
+  'needs2fa',
+] as const;
 
 const READ_TOOLS: ReadToolConfig[] = [
   {
@@ -469,8 +486,9 @@ const READ_TOOLS: ReadToolConfig[] = [
   {
     name: 'get_user_profile',
     description:
-      'Logged-in user profile. REQUIRED for default currency and preference/security summary: use defaultCurrency, timezone, country, appNotification, taxDetails, costTrackingMethod, needs2fa (boolean only). Do not dump personalData, passwords, nonce/signatures, or 2FA codes. Do not use get_account_overview for currency/prefs. For wallet counts prefer get_account_overview.',
+      'Logged-in user profile: name, lastName, email. REQUIRED for default currency and preference/security summary: use defaultCurrency, timezone, country, appNotification, taxDetails, costTrackingMethod, needs2fa (boolean only). Phone and address are not available here. Do not use get_account_overview for currency/prefs. For wallet counts prefer get_account_overview.',
     path: '/user',
+    responseFields: USER_PROFILE_FIELDS,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {

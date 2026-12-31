@@ -347,9 +347,10 @@ tools:
     kind: read
     domain: user
     description: >
-      Logged-in user profile. Required for default currency and prefs/security summary
-      (defaultCurrency, timezone, country, appNotification, taxDetails, costTrackingMethod,
-      needs2fa boolean). Do not use get_account_overview for currency/prefs.
+      Logged-in user profile (name, lastName, email). Required for default currency and
+      prefs/security summary (defaultCurrency, timezone, country, appNotification, taxDetails,
+      costTrackingMethod, needs2fa boolean). Phone and address are not returned.
+      Do not use get_account_overview for currency/prefs.
       Wallet counts: prefer get_account_overview, not this tool.
     backend:
       method: GET
