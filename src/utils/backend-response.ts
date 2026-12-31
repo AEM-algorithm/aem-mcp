@@ -25,3 +25,18 @@ export function extractBackendErrorMessage(body: unknown, fallback: string): str
   const record = body as { message?: string; error?: string };
   return record.message ?? record.error ?? fallback;
 }
+
+/** Keeps only the listed fields; a response that is not a plain object yields no data. */
+export function pickResponseFields(
+  response: unknown,
+  fields: readonly string[],
+): Record<string, unknown> {
+  if (!response || typeof response !== 'object' || Array.isArray(response)) {
+    return {};
+  }
+
+  const record = response as Record<string, unknown>;
+  return Object.fromEntries(
+    fields.filter((field) => record[field] !== undefined).map((field) => [field, record[field]]),
+  );
+}
